@@ -1,0 +1,5 @@
+Common.js centralise Unknowstrip mais certaine de mes validators tel que cart, order, notification etc
+gere cela individuellement. Ce qui est redondant mais ils sont innofensive 
+alors j'ai deux choix soit supprimé ou alors les commentés mais a l'avenir, si quelqu'un modifie common.js ces fichiers n'oront pas de soucis alors vaut mieux les laisé comme cart
+
+c'etait juste une note pour me rappeler plutard. 
