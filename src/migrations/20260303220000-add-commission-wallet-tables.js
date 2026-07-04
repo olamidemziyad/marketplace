@@ -64,7 +64,7 @@ module.exports = {
         status: {
           type: Sequelize.ENUM('accrued', 'settled', 'reversed'),
           allowNull: false,
-          defaultValue: 'accrued',
+          defaultValue: 'settled',
         },
         settledAt: { type: Sequelize.DATE, allowNull: true },
         metadata: { type: Sequelize.JSON, allowNull: true },

@@ -14,17 +14,6 @@ const amountSchema = Joi.object({
   currency: Joi.string().length(3).uppercase().optional(),
 }).options({ stripUnknown: true });
 
-
-/**
- * Valide le payload brut envoyé par PawaPay.
- * Couvre les deux cas : deposit (paiement entrant) et payout (reversement vendeur).
- *
- * - depositId  : présent pour les deposits
- * - payoutId   : présent pour les payouts
- * L'un des deux doit être fourni (xor géré au niveau service).
- *
- * stripUnknown: true — les champs inconnus de PawaPay sont silencieusement ignorés.
- */
 const pawapayWebhookSchema = Joi.object({
   // Identifiant transaction — deposit OU payout
   depositId: Joi.string().max(128).optional(),

@@ -27,8 +27,8 @@ const getMyCommissions = async (req, res) => {
       req.user.id,
       req.validatedQuery || {}
     );
-    const { items, ...pagination } = result;
-    return apiResponse.paginated(res, items, pagination, 'Commissions récupérées');
+    const { commissions, pagination } = result;
+    return apiResponse.paginated(res, commissions, pagination, 'Commissions récupérées');
   } catch (error) {
     return handleError(res, error, 'commission.get_my.failed');
   }
@@ -62,8 +62,8 @@ const getCommissionDetails = async (req, res) => {
 const getAllCommissions = async (req, res) => {
   try {
     const result = await commissionService.listAllCommissions(req.validatedQuery || {});
-    const { items, ...pagination } = result;
-    return apiResponse.paginated(res, items, pagination, 'Commissions récupérées');
+    const { commissions, pagination } = result;
+    return apiResponse.paginated(res, commissions, pagination, 'Commissions récupérées');
   } catch (error) {
     return handleError(res, error, 'commission.get_all.failed');
   }

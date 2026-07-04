@@ -15,8 +15,8 @@ const logger                             = require('./utils/logger');
 const { startAbandonCartCron }           = require('./cron/abandonCart');
 
 const app = express();
-
-// Appliqué avant tout — protège même les routes non montées
+ 
+// Appliqué avant tout — protège même les routes non montées//
 
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

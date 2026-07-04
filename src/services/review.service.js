@@ -69,6 +69,38 @@ const listByProduct = async ({ productId, page = 1, limit = 20, includeHidden = 
 };
 
 /**
+ * Liste les avis publies par un acheteur
+ */
+const listByBuyer = async ({ buyerId, page = 1, limit = 20 }) => {
+  const safePage = Number(page) > 0 ? Number(page) : 1;
+  const safeLimit = Number(limit) > 0 ? Math.min(Number(limit), 100) : 20;
+
+  const { count, rows } = await Review.findAndCountAll({
+    where: { buyerId },
+    include: [
+      {
+        model: Product,
+        as: 'product',
+        attributes: ['id', 'name', 'images', 'price'],
+      },
+    ],
+    limit: safeLimit,
+    offset: (safePage - 1) * safeLimit,
+    order: [['createdAt', 'DESC']],
+  });
+
+  return {
+    reviews: rows,
+    pagination: {
+      total: count,
+      page: safePage,
+      limit: safeLimit,
+      totalPages: Math.ceil(count / safeLimit),
+    },
+  };
+};
+
+/**
  * Crée ou met à jour l'avis d'un acheteur sur un produit (upsert)
  */
 const createOrUpdateReview = async ({ buyerId, productId, rating, comment }) => {
@@ -192,6 +224,7 @@ const moderateReview = async ({ reviewId, isVisible, moderationReason }) => {
 
 module.exports = {
   listByProduct,
+  listByBuyer,
   createOrUpdateReview,
   deleteReview,
   moderateReview,

@@ -1,6 +1,5 @@
 'use strict';
 
-
 const Joi = require('joi');
 const { validateWithJoi } = require('./common');
 const {

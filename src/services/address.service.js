@@ -1,6 +1,5 @@
 'use strict';
 
-
 const { Op }     = require('sequelize');
 const { Address } = require('../models');
 const sequelize   = require('../config/database');

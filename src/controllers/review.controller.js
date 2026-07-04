@@ -25,6 +25,25 @@ const listProductReviews = async (req, res) => {
 };
 
 /**
+ * GET /reviews/me
+ */
+const listMyReviews = async (req, res) => {
+  try {
+    const query = req.validatedQuery || req.query;
+    const data = await reviewService.listByBuyer({
+      buyerId: req.user.id,
+      page:    query.page,
+      limit:   query.limit,
+    });
+
+    return apiResponse.success(res, data);
+  } catch (error) {
+    logger.error('review.list.failed', { error: error.message });
+    return apiResponse.error(res, error.message, error.statusCode || 500);
+  }
+};
+
+/**
  * POST /reviews  (upsert buyer)
  */
 const upsertReview = async (req, res) => {
@@ -86,6 +105,7 @@ const moderateReview = async (req, res) => {
 
 module.exports = {
   listProductReviews,
+  listMyReviews,
   upsertReview,
   deleteReview,
   moderateReview,

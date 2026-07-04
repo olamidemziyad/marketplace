@@ -6,9 +6,7 @@ const createError                                     = require('../utils/create
 const { SELLER_STATUS, PAYMENT_STATUS }               = require('../utils/constants');
 const { getPagination, formatPage }                   = require('../utils/pagination');
 
-/* ------------------------------------------------------------------ */
 /* Helper                                                              */
-/* ------------------------------------------------------------------ */
 
 /**
  * Échappe les caractères spéciaux MySQL LIKE : %, _, \
@@ -16,9 +14,7 @@ const { getPagination, formatPage }                   = require('../utils/pagina
 const escapeLike = (value) =>
   String(value).replace(/[%_\\]/g, (char) => `\\${char}`);
 
-/* ------------------------------------------------------------------ */
 /* KPIs                                                                */
-/* ------------------------------------------------------------------ */
 
 const getKpis = async () => {
   const [users, sellers, orders, payments, paidOrdersAgg, pendingPayouts] = await Promise.all([
@@ -46,9 +42,7 @@ const getKpis = async () => {
   };
 };
 
-/* ------------------------------------------------------------------ */
 /* Sellers                                                             */
-/* ------------------------------------------------------------------ */
 
 const listPendingSellers = async () => {
   const pendingSellers = await SellerProfile.findAll({
@@ -93,9 +87,7 @@ const reviewSeller = async ({ sellerProfileId, action }) => {
   }
 };
 
-/* ------------------------------------------------------------------ */
 /* Orders                                                              */
-/* ------------------------------------------------------------------ */
 
 const getAllOrders = async (query) => {
   const { page, limit, offset } = getPagination(query);
@@ -117,9 +109,7 @@ const getAllOrders = async (query) => {
   return formatPage(result, page, limit);
 };
 
-/* ------------------------------------------------------------------ */
 /* Payments                                                            */
-/* ------------------------------------------------------------------ */
 
 const getAllPayments = async (query) => {
   const { page, limit, offset } = getPagination(query);
@@ -143,9 +133,8 @@ const getAllPayments = async (query) => {
   return formatPage(result, page, limit);
 };
 
-/* ------------------------------------------------------------------ */
 /* Payouts                                                             */
-/* ------------------------------------------------------------------ */
+
 
 const getAllPayouts = async (query) => {
   const { page, limit, offset } = getPagination(query);
@@ -166,9 +155,9 @@ const getAllPayouts = async (query) => {
   return formatPage(result, page, limit);
 };
 
-/* ------------------------------------------------------------------ */
+
 /* Users                                                               */
-/* ------------------------------------------------------------------ */
+
 
 const getAllUsers = async (query) => {
   const { page, limit, offset } = getPagination(query);

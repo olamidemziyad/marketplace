@@ -1,12 +1,7 @@
 'use strict';
 
-
 const Joi = require('joi');
 const { validateWithJoi, requireAtLeastOneField } = require('./common');
-
-// Sans ça, un seller peut envoyer { title, price, sellerId: "autre-uuid" }
-// et même si le controller fait la whitelist, le champ parasite passe
-// dans req.body si validateWithJoi a allowUnknown activé quelque part.
 
 // Helpers réutilisables
 

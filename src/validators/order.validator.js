@@ -1,6 +1,4 @@
 'use strict';
-
-
 const Joi = require('joi');
 const { normalizeCameroonPhone }                  = require('../utils/cameroonPhone');
 const { validateWithJoi }                         = require('./common');

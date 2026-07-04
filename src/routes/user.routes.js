@@ -14,10 +14,6 @@ const {
   validateUnsuspendUser,
 } = require('../validators/user.validator');
 
-// CRÉATION DE ZÉRO
-// Toutes les routes nécessitent une authentification.
-// Séparation claire : routes user (profil) vs routes admin (gestion users)
-
 
 // Rate limiters
 

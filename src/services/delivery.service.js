@@ -1,7 +1,5 @@
 'use strict';
 
-
-
 const { Op }                    = require('sequelize');
 const { Delivery, Order, User, sequelize } = require('../models');
 const createError               = require('../utils/createError');
@@ -14,13 +12,11 @@ const DELIVERY_STATUSES = new Set([
   'delivered', 'failed', 'returned', 'cancelled',
 ]);
 
-
 const computeIsDelayed = (estimatedDeliveryAt, status) => {
   if (!estimatedDeliveryAt) return false;
   if (['delivered', 'cancelled', 'failed', 'returned'].includes(String(status || ''))) return false;
   return new Date(estimatedDeliveryAt).getTime() < Date.now();
 };
-
 
 const getByOrderId = async (orderId, { actorId, role } = {}) => {
   try {
@@ -37,7 +33,6 @@ const getByOrderId = async (orderId, { actorId, role } = {}) => {
       throw createError('Livraison introuvable', 404, 'DELIVERY_NOT_FOUND');
     }
 
-    // Guard d'accès : seul l'admin, l'acheteur ou le vendeur peut consulter la livraison
     if (actorId && role !== ROLES.ADMIN) {
       const isBuyer  = delivery.buyerId  === actorId;
       const isSeller = delivery.sellerId === actorId;
@@ -54,7 +49,6 @@ const getByOrderId = async (orderId, { actorId, role } = {}) => {
   }
 };
 
-
 const getById = async (deliveryId, { actorId, role } = {}) => {
   try {
     const delivery = await Delivery.findByPk(deliveryId, {
@@ -69,7 +63,6 @@ const getById = async (deliveryId, { actorId, role } = {}) => {
       throw createError('Livraison introuvable', 404, 'DELIVERY_NOT_FOUND');
     }
 
-    // Guard d'accès : seul l'admin, l'acheteur ou le vendeur peut consulter la livraison
     if (actorId && role !== ROLES.ADMIN) {
       const isBuyer  = delivery.buyerId  === actorId;
       const isSeller = delivery.sellerId === actorId;
@@ -86,20 +79,16 @@ const getById = async (deliveryId, { actorId, role } = {}) => {
   }
 };
 
-// Pour un acteur admin, aucun filtre seller/buyer n'est appliqué.
-// L'admin voit toutes les livraisons (comportement identique à listAll).
-// Utiliser listAll directement pour l'admin si ce comportement est indésirable.
-
 const listByActor = async ({ actorId, role, page, limit, status } = {}) => {
   try {
     const { page: safePage, limit: safeLimit, offset } = getPagination({ page, limit });
     const where = {};
 
+    // Correction de la logique Admin : si c'est un admin, il voit TOUT. 
+    // Si c'est un Seller ou Buyer (y compris un admin agissant en tant que tel), on filtre par son ID.
     if (role === ROLES.SELLER) where.sellerId = actorId;
-    if (role === ROLES.BUYER)  where.buyerId  = actorId;
-    // admin : pas de filtre → toutes les livraisons
+    else if (role === ROLES.BUYER)  where.buyerId  = actorId;
 
-    // status validé contre l'ENUM avant injection
     if (status && DELIVERY_STATUSES.has(status)) where.status = status;
 
     const result = await Delivery.findAndCountAll({
@@ -118,14 +107,12 @@ const listByActor = async ({ actorId, role, page, limit, status } = {}) => {
   }
 };
 
-
 const listAll = async ({ page, limit, status, sellerId, buyerId } = {}) => {
   try {
     const { page: safePage, limit: safeLimit, offset } = getPagination({ page, limit });
     const where = {};
 
-    // status validé contre l'ENUM avant injection
-    if (status   && DELIVERY_STATUSES.has(status)) where.status   = status;
+    if (status && DELIVERY_STATUSES.has(status)) where.status = status;
     if (sellerId)                                   where.sellerId = sellerId;
     if (buyerId)                                    where.buyerId  = buyerId;
 
@@ -148,7 +135,6 @@ const listAll = async ({ page, limit, status, sellerId, buyerId } = {}) => {
     throw createError('Erreur interne lors de la récupération des livraisons', 500, 'DELIVERY_LIST_INTERNAL_ERROR');
   }
 };
-
 
 const upsertForSellerOrder = async ({ sellerId, orderId, payload }) => {
   const transaction = await sequelize.transaction();
@@ -182,6 +168,12 @@ const upsertForSellerOrder = async ({ sellerId, orderId, payload }) => {
       throw createError('Statut de livraison invalide', 400, 'DELIVERY_INVALID_STATUS');
     }
 
+    // Sécurité flux : Interdire de forcer le statut "delivered" via l'upsert vendeur si réservé à l'acheteur
+    if (status === 'delivered' && (!existing || existing.status !== 'delivered')) {
+      await transaction.rollback();
+      throw createError('Veuillez utiliser la confirmation de réception pour passer au statut livré', 400, 'DELIVERY_CANNOT_FORCE_DELIVERED');
+    }
+
     const estimatedDeliveryAt =
       payload.estimatedDeliveryAt ?? existing?.estimatedDeliveryAt ?? null;
 
@@ -194,12 +186,7 @@ const upsertForSellerOrder = async ({ sellerId, orderId, payload }) => {
       status,
       estimatedDeliveryAt,
       slaHours:        payload.slaHours        !== undefined ? payload.slaHours        : existing?.slaHours        ?? null,
-      deliveredAt:
-        status === 'delivered'
-          ? payload.deliveredAt || new Date()
-          : payload.deliveredAt !== undefined
-            ? payload.deliveredAt
-            : existing?.deliveredAt ?? null,
+      deliveredAt:     existing?.deliveredAt ?? null,
       currentLocation: payload.currentLocation !== undefined ? payload.currentLocation : existing?.currentLocation ?? null,
       notes:           payload.notes           !== undefined ? payload.notes           : existing?.notes           ?? null,
       metadata:        payload.metadata        !== undefined ? payload.metadata        : existing?.metadata        ?? null,
@@ -240,10 +227,14 @@ const upsertForSellerOrder = async ({ sellerId, orderId, payload }) => {
   }
 };
 
-
 const updateStatus = async ({ deliveryId, actorId, role, status, currentLocation, notes }) => {
   if (!DELIVERY_STATUSES.has(status)) {
     throw createError('Statut de livraison invalide', 400, 'DELIVERY_INVALID_STATUS');
+  }
+
+  // Sécurité flux : Interdire de passer au statut "delivered" manuellement d'ici
+  if (status === 'delivered') {
+    throw createError('La confirmation du statut livré doit être initiée par la confirmation de réception', 400, 'DELIVERY_STATUS_FLOW_RESTRICTED');
   }
 
   const transaction = await sequelize.transaction();
@@ -259,19 +250,18 @@ const updateStatus = async ({ deliveryId, actorId, role, status, currentLocation
       throw createError('Livraison introuvable', 404, 'DELIVERY_NOT_FOUND');
     }
 
-    if (role === ROLES.SELLER && delivery.sellerId !== actorId) {
+    // Guard de Sécurité STRICT : Seul l'admin ou le vendeur assigné peut modifier le statut d'acheminement
+    const isAdmin = role === ROLES.ADMIN;
+    const isAssignedSeller = role === ROLES.SELLER && delivery.sellerId === actorId;
+
+    if (!isAdmin && !isAssignedSeller) {
       await transaction.rollback();
-      throw createError(
-        "Livraison non trouvée ou vous n'êtes pas autorisé",
-        404,
-        'DELIVERY_NOT_FOUND'
-      );
+      throw createError("Accès non autorisé à la modification du statut", 403, 'DELIVERY_FORBIDDEN');
     }
 
     await delivery.update(
       {
         status,
-        deliveredAt:     status === 'delivered' ? new Date() : delivery.deliveredAt,
         currentLocation: currentLocation !== undefined ? currentLocation : delivery.currentLocation,
         notes:           notes           !== undefined ? notes           : delivery.notes,
         isDelayed:       computeIsDelayed(delivery.estimatedDeliveryAt, status),
@@ -299,7 +289,6 @@ const updateStatus = async ({ deliveryId, actorId, role, status, currentLocation
     );
   }
 };
-
 
 const confirmReceived = async ({ deliveryId, buyerId }) => {
   const transaction = await sequelize.transaction();
@@ -361,8 +350,6 @@ const confirmReceived = async ({ deliveryId, buyerId }) => {
 
     await transaction.commit();
 
-    // Recharger l'objet complet pour retourner les données fraîches
-    // (delivery.order reflète le statut mis à jour après commit)
     const fresh = await Delivery.findByPk(deliveryId, {
       include: [
         { model: Order, as: 'order' },
@@ -390,7 +377,6 @@ const confirmReceived = async ({ deliveryId, buyerId }) => {
     );
   }
 };
-
 
 const reportIssue = async ({ deliveryId, reporterId, role, issueType, description }) => {
   const allowedIssueTypes = new Set(['missing', 'damaged', 'wrong_item', 'late']);

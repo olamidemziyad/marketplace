@@ -8,8 +8,6 @@ const notificationService = require('../services/notification.service');
 
 const getNotifications = async (req, res) => {
   try {
-    // validateWithJoi + convert:true a déjà casté page/limit en number
-    // et unreadOnly en boolean
     const { page, limit, unreadOnly } = req.validatedQuery || {};
 
     const result = await notificationService.getByUserId({

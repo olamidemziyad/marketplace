@@ -10,6 +10,7 @@ const validator    = require('../validators/review.validator');
 const {
   listProductReviews,
   upsertReview,
+  listMyReviews,
   deleteReview,
   moderateReview,
 } = require('../controllers/review.controller');
@@ -51,6 +52,18 @@ router.get(
   '/product/:productId',
   validateWithJoi(validator.listProductReviews),
   listProductReviews
+);
+
+/**
+ * GET /reviews/me
+ * Buyer authentifie - historique de ses avis publies
+ */
+router.get(
+  '/me',
+  authMiddleware,
+  authorize('buyer'),
+  validateWithJoi(validator.listMyReviews),
+  listMyReviews
 );
 
 /**

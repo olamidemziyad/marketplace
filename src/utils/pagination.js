@@ -1,7 +1,5 @@
 'use strict';
 
-
-
 /**
  * Parse pagination query params.
  * @param {object} query        - req.query

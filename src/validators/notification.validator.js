@@ -4,11 +4,6 @@ const Joi                    = require('joi');
 const { validateWithJoi }    = require('./common');
 const { NOTIFICATION_TYPES } = require('../utils/constants');
 
-// CRÉATION DE ZÉRO : ce fichier n'existait pas
-// Couvre toutes les routes du notification.controller.js
-// + la route de test notificationTest.controller.js
-
-
 // Helpers réutilisables
 
 const notificationIdParam = Joi.object({

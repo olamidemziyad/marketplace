@@ -1,7 +1,5 @@
 'use strict';
 
-//      stripUnknown appliqué directement sur le schéma
-
 const Joi                          = require('joi');
 const { validateWithJoi }          = require('./common');
 const { joiCameroonPhone }         = require('../utils/cameroonPhone');

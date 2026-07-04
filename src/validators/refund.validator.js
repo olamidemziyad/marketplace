@@ -1,8 +1,5 @@
 'use strict';
 
-
-//      stripUnknown appliqué directement sur le schéma
-
 const Joi             = require('joi');
 const { validateWithJoi } = require('./common');
 
@@ -32,6 +29,15 @@ const createRefundSchema = Joi.object({
     }),
 }).options({ stripUnknown: true });
 
+const listRefundsQuerySchema = Joi.object({
+  page: Joi.number().integer().min(1).optional(),
+  limit: Joi.number().integer().min(1).max(100).optional(),
+  status: Joi.string().valid('requested', 'processing', 'refunded', 'failed').optional(),
+  orderId: Joi.string().uuid().optional(),
+  paymentId: Joi.string().uuid().optional(),
+});
+
 module.exports = {
   validateCreateRefund: validateWithJoi({ body: createRefundSchema }),
+  validateListRefunds: validateWithJoi({ query: listRefundsQuerySchema }),
 };

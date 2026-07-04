@@ -3,6 +3,23 @@
 const Joi = require('joi');
 
 /**
+ * GET /reviews/me
+ */
+const listMyReviews = {
+  query: Joi.object({
+    page: Joi.number().integer().min(1).default(1).messages({
+      'number.base': 'page doit etre un nombre entier',
+      'number.min': 'page doit etre au moins 1',
+    }),
+    limit: Joi.number().integer().min(1).max(100).default(20).messages({
+      'number.base': 'limit doit etre un nombre entier',
+      'number.min': 'limit doit etre au moins 1',
+      'number.max': 'limit ne peut pas depasser 100',
+    }),
+  }),
+};
+
+/**
  * GET /reviews/product/:productId
  */
 const listProductReviews = {
@@ -82,6 +99,7 @@ const moderateReview = {
 };
 
 module.exports = {
+  listMyReviews,
   listProductReviews,
   upsertReview,
   deleteReview,

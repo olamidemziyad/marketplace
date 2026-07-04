@@ -60,4 +60,14 @@ const createRefund = async (req, res) => {
   }
 };
 
-module.exports = { createRefund };
+const listAllRefunds = async (req, res) => {
+  try {
+    const result = await refundService.listAllRefunds(req.validatedQuery || {});
+    const { items, ...pagination } = result;
+    return apiResponse.paginated(res, items, pagination, 'Remboursements récupérés');
+  } catch (error) {
+    return handleError(res, error, 'refund.list_all.failed');
+  }
+};
+
+module.exports = { createRefund, listAllRefunds };

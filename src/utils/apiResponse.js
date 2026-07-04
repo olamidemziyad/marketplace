@@ -1,7 +1,5 @@
 'use strict';
 
-
-
 /**
  * Valide un code HTTP dans une plage autorisée.
  * @param {number} code

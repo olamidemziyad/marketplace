@@ -1,7 +1,5 @@
 'use strict';
 
-
-
 /**
  * Gèle récursivement un tableau d'items (objets ou primitives).
  * Utilisé pour les listes de détails (ex. PAWAPAY_CORRESPONDENT_DETAILS).

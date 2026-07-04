@@ -3,15 +3,6 @@
 const Joi = require('joi');
 const { validateWithJoi } = require('./common');
 
-// RÉÉCRITURE COMPLÈTE : express-validator → Joi
-// Raisons :
-// 1. Tout le projet utilise Joi — deux systèmes de validation = deux formats
-//    d'erreur différents côté frontend
-// 2. express-validator n'a pas d'équivalent à stripUnknown
-// 3. La classe instanciée (new ProductImageValidator()) rendait validateUpload
-//    inutilisable comme middleware sans () dans les routes
-
-
 // Helpers réutilisables
 
 const productIdParam = Joi.object({

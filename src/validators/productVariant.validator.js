@@ -1,13 +1,7 @@
 'use strict';
 
-
 const Joi = require('joi');
 const { validateWithJoi, requireAtLeastOneField } = require('./common');
-
-// CRÉATION DE ZÉRO : ce fichier n'existait pas
-// Les routes variant n'avaient aucune validation — un seller pouvait envoyer
-// { stock: -999, additionalPrice: -999999, optionName: "" } sans erreur
-
 
 // Helpers réutilisables
 

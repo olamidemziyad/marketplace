@@ -6,9 +6,11 @@ const { Payment, Order, Refund, sequelize } = require('../models');
 const pawapay = require('./pawapay.service');
 const createError = require('../utils/createError');
 const logger = require('../utils/logger');
+const { getPagination, formatPage } = require('../utils/pagination');
 
 const ACTIVE_REFUND_STATUSES = ['requested', 'processing', 'refunded'];
 const REFUNDABLE_PAYMENT_STATUSES = ['success'];
+const VALID_REFUND_STATUSES = ['requested', 'processing', 'refunded', 'failed'];
 
 const toIntegerAmount = (value, fallback) => {
   const amount = value === undefined || value === null ? fallback : value;
@@ -358,4 +360,27 @@ const getStatus = async (refundId) => {
   }
 };
 
-module.exports = { createRefund, initiate, getStatus };
+const listAllRefunds = async ({ page, limit, status, orderId, paymentId } = {}) => {
+  const { page: safePage, limit: safeLimit, offset } = getPagination({ page, limit });
+  const where = {};
+
+  if (status && VALID_REFUND_STATUSES.includes(status)) where.status = status;
+  if (orderId) where.orderId = orderId;
+  if (paymentId) where.paymentId = paymentId;
+
+  const result = await Refund.findAndCountAll({
+    where,
+    include: [
+      { model: Order, as: 'order' },
+      { model: Payment, as: 'payment' },
+    ],
+    limit: safeLimit,
+    offset,
+    order: [['createdAt', 'DESC']],
+    distinct: true,
+  });
+
+  return formatPage(result, safePage, safeLimit);
+};
+
+module.exports = { createRefund, initiate, getStatus, listAllRefunds };

@@ -5,8 +5,8 @@ const router  = express.Router();
 const rateLimit = require('express-rate-limit');
 const authMiddleware = require('../middlewares/auth.middleware');
 const authorize = require('../middlewares/authorize');
-const { createRefund } = require('../controllers/refund.controller');
-const { validateCreateRefund } = require('../validators/refund.validator');
+const { createRefund, listAllRefunds } = require('../controllers/refund.controller');
+const { validateCreateRefund, validateListRefunds } = require('../validators/refund.validator');
 
 const refundLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -15,6 +15,14 @@ const refundLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders:   false,
 });
+
+router.get(
+  '/',
+  authMiddleware,
+  authorize('admin'),
+  validateListRefunds,
+  listAllRefunds
+);
 
 router.post(
   '/',
