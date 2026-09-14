@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+
   # Ton MySQL actuel
   mysql-db:
     image: mysql:8.0
@@ -18,18 +19,30 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
 
-  # Ton nouveau Redis
+  # Ton Redis
   redis-cache:
     image: redis:7-alpine
     container_name: marketplace_redis
     restart: always
     ports:
-      - "6379:6379" # Port par défaut de Redis
-    volumes: 
+      - "6379:6379"
+    volumes:
       - redis_data:/data
-    # Cette commande dit à Redis de sauvegarder les données sur le disque toutes les 60 secondes si au moins 1 changement a eu lieu
     command: redis-server --appendonly yes --save 60 1
+
+  # Interface graphique pour MySQL
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: marketplace_phpmyadmin
+    restart: always
+    depends_on:
+      - mysql-db
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql-db
+      PMA_PORT: 3306
 
 volumes:
   mysql_data:
-  redis_data: # Le volume pour ne pas perdre tes données Redis
+  redis_data:

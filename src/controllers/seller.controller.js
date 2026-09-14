@@ -37,6 +37,7 @@ const getDashboard = async (req, res) => {
     if (!profile) {
       return apiResponse.error(res, 'Profil vendeur introuvable', 404);
     }
+    
     return apiResponse.success(res, { user: req.user, profile });
   } catch (error) {
     logger.error('seller.get_dashboard.failed', { error: error.message, userId: req.user.id });

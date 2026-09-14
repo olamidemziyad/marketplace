@@ -45,7 +45,6 @@ exports.createProduct = async (req, res) => {
 
 exports.getProducts = async (req, res) => {
   try {
-    // validateWithJoi + convert:true a déjà casté page/limit en number
     const {
       page, limit, search, categoryId, sellerId,
       minPrice, maxPrice, sortBy, sortOrder,

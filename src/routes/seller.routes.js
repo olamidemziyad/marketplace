@@ -35,7 +35,8 @@ router.get(
   generalLimiter,
   authMiddleware,
   authorize('seller'),
-  requireApprovedSeller,
+  // A retirer si on veut que les vendeurs pending puissent accéder à leur dashboard pour voir l'état de leur KYC
+  /*requireApprovedSeller,*/
   sellerController.getDashboard
 );
 

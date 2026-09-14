@@ -311,8 +311,8 @@ const getOrderStats = async (userId, isAdmin) => {
     where,
     attributes: [
       'status',
-      [sequelize.fn('COUNT', sequelize.col('orders.id')),          'count'],
-      [sequelize.fn('SUM',   sequelize.col('orders.totalAmount')), 'revenue'],
+      [sequelize.fn('COUNT', sequelize.col('Order.id')),          'count'],
+      [sequelize.fn('SUM',   sequelize.col('Order.totalAmount')), 'revenue'],
     ],
     group: ['status'],
     raw:   true,
@@ -321,10 +321,10 @@ const getOrderStats = async (userId, isAdmin) => {
   const totals = await Order.findOne({
     where,
     attributes: [
-      [sequelize.fn('COUNT', sequelize.col('orders.id')),           'totalOrders'],
-      [sequelize.fn('SUM',   sequelize.col('orders.totalAmount')),  'totalRevenue'],
-      [sequelize.fn('SUM',   sequelize.col('orders.platformFee')),  'totalPlatformFees'],
-      [sequelize.fn('SUM',   sequelize.col('orders.sellerAmount')), 'totalSellerAmount'],
+      [sequelize.fn('COUNT', sequelize.col('Order.id')),           'totalOrders'],
+      [sequelize.fn('SUM',   sequelize.col('Order.totalAmount')),  'totalRevenue'],
+      [sequelize.fn('SUM',   sequelize.col('Order.platformFee')),  'totalPlatformFees'],
+      [sequelize.fn('SUM',   sequelize.col('Order.sellerAmount')), 'totalSellerAmount'],
     ],
     raw: true,
   });
